@@ -47,7 +47,8 @@ BasesdeDatos_Analisis_Visualizacion_etc/
 │   ├── Analisis_CO2/
 │   ├── Analisis_serie_temporal/
 │   ├── Indice_de_felicidad/
-│   └── Superstore_analisis/
+│   ├── Superstore_analisis/
+│   └── EDA_Zonas_Arqueologicas_Mexico/
 └── SnowflakePracticas/
     ├── README.md
     ├── 1.-python_snowflake.ipynb
@@ -69,9 +70,9 @@ Entre los temas trabajados se encuentran las llaves foráneas, la integridad ref
 
 #### Python — Análisis exploratorio y visualización
 
-La carpeta [Python](./Python/) reúne proyectos de análisis con datasets reales. Sus subcarpetas cubren el análisis de emisiones de CO₂ per cápita, series temporales financieras, el Índice de Felicidad Mundial y datos de ventas de Superstore.
+La carpeta [Python](./Python/) reúne proyectos de análisis con datasets reales. Sus subcarpetas cubren el análisis de emisiones de CO₂ per cápita, series temporales financieras, el Índice de Felicidad Mundial, datos de ventas de Superstore y visitantes a zonas arqueológicas de México.
 
-Las prácticas exploran relaciones entre variables, correlaciones, tendencias temporales, comparaciones entre países y métricas de negocio. Se apoyan principalmente en Python, Pandas, NumPy, Matplotlib, Seaborn, Statsmodels y Jupyter Notebook. Cada proyecto incluye documentación propia; el [README de Python](./Python/README.md) sirve como índice de la sección.
+Las prácticas exploran relaciones entre variables, correlaciones, tendencias temporales, estacionalidad, comparaciones entre países y visitantes, y métricas de negocio. Se apoyan principalmente en Python, Pandas, NumPy, Matplotlib, Seaborn, Statsmodels y Jupyter Notebook. Cada proyecto incluye documentación propia; el [README de Python](./Python/README.md) sirve como índice de la sección.
 
 #### SnowflakePracticas — Python, Snowflake y Snowpark
 

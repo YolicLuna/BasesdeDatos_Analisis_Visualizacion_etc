@@ -56,6 +56,17 @@ Análisis de datos de ventas de una tienda para examinar el rendimiento empresar
 
 ---
 
+### [Análisis de visitantes a zonas arqueológicas de México](./EDA_Zonas_Arqueologicas_Mexico)
+Análisis exploratorio de visitantes a zonas arqueológicas de México entre 1996 y 2026.
+* Evolución histórica y estacionalidad de las visitas.
+* Comparación entre visitantes nacionales y extranjeros.
+* Identificación de recintos y estados con mayor afluencia.
+* Análisis de la recuperación de visitas después de 2020.
+
+**Enfoque:** EDA + tendencias + estacionalidad + análisis de visitantes
+
+---
+
 ## Enfoque de la carpeta
 Los proyectos de esta sección están orientados a:
 * Trabajar con datos reales.
