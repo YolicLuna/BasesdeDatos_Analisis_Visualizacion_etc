@@ -43,3 +43,13 @@ SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH
 FROM INFORMATION_SCHEMA.COLUMNS
 WHERE TABLE_NAME = 'stg_declaraciones';
 GO
+
+
+/* Resultados del bloque 1.
+- Instancia: SQL Server 2025 Developer Edition. El niviel de compatibilidad 170
+corresponde a esa versión, así que la base usa todas sus funciones.
+- Collation Modern_Spanish_CI_AS: no distingue mayúsculas de minúsculas (CI)
+pero sí acentos (AS). Para nosotros, 'Febrero' y 'febrero' serán iguales.
+- Recovery model FULL: es el valor heredado de model. Implca que el log de
+transacciones crece hasta que se hagan respaldos de log.
+- Tabla de paso: las 4 columnas están creadas como varchar, como esperábamos.
