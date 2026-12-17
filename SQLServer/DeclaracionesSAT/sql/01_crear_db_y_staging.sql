@@ -1,0 +1,45 @@
+/* Primero crearemos el contenedor y revisaremos su configuración,
+y luego importaremos los datos La tabla de paso (staging) guardará todo
+como texto, porque el csv trae números como 30454.0 y el BOM puede ensuciar
+la primera columna. Es más seguro cargar en bruto y convertir después.*/
+
+
+-- 1. Conocer la instancia con la que trabajamos (versión, edición, collation del servidor)
+SELECT
+	@@VERSION AS version_sdl,
+	SERVERPROPERTY('Edition') AS edicion,
+	SERVERPROPERTY('Collation') AS collation_servidor;
+GO
+
+--2. Crear la base de datos (usa los valores por defecto de model)
+CREATE DATABASE DeclaracionesSAT;
+GO
+
+--3. Revisar su configuración básica
+SELECT
+	name,
+	recovery_model_desc,	--FULL/SIMPLE: define cómo se respalda y recupera
+	collation_name,			-- Reglas de ordenamiento y comparación de text0
+	compatibility_level,	-- Nivel de compatibilidad con versiones de SQL
+	state_desc				
+FROM sys.databases
+WHERE name = 'DeclaracionesSAT';
+GO
+
+--4. Cambiar a la base nueva y crear la tabla de paso
+USE DeclaracionesSAT;
+GO
+
+CREATE TABLE dbo.stg_declaraciones (
+	ejercicio VARCHAR(10),	-- Se crea todo como texto, cargamos después
+	mes VARCHAR(20),
+	personas_fisicas VARCHAR(30),
+	personas_morales VARCHAR(30)
+);
+GO
+
+--5. Confirmar que la tabla existe y sus columnas
+SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'stg_declaraciones';
+GO
