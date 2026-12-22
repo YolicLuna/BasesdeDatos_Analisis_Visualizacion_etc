@@ -1,0 +1,13 @@
+# Visual Studio
+.vs/
+
+# Visual Studio Code
+.vscode/
+
+# Archivos temporales
+*.user
+*.suo
+
+# Archivos de sistema
+.DS_Store
+Thumbs.db
