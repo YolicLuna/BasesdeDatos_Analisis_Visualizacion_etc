@@ -1,6 +1,6 @@
 /*
 Ahora ya sabemos que los datos son consistentes, así que podemos crear la tabla
-definitiva cin tipos correctos, un número de mes para ordenar cronológicamente y una llave
+definitiva con tipos correctos, un número de mes para ordenar cronológicamente y una llave
 primaria. Es importante elegir tipos adecuados y definir restricciones, y por eso las
 agregamos aquí. Conservamos la tabla de paso intacta, por si hay que repetir la carga.
 */
@@ -50,7 +50,7 @@ SELECT
 	(SELECT COUNT(*) FROM dbo.stg_declaraciones) AS filas_staging;
 GO
 
---5. Verificación 2: los totales deben coincidir entre ambad tablas
+--5. Verificación 2: los totales deben coincidir entre ambas tablas
 SELECT
 	(SELECT SUM(personas_fisicas) FROM dbo.declaraciones) AS fisicas_final,
 	(SELECT SUM(CAST(CAST(personas_fisicas AS DECIMAL(18,2)) AS BIGINT))

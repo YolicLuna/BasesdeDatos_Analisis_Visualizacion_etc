@@ -65,7 +65,7 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 * Se cargaron las 202 filas esperadas y el primer año se leyó correctamente, sin problemas visibles por el BOM del archivo.
 * Los meses aparecen en las doce formas esperadas, sin variantes de escritura.
 * Noviembre y diciembre tienen 16 registros; los demás meses tienen 17. Esto concuerda con que 2026 solo incluye datos hasta octubre.
-* No se encontraron duplicados de ejercicio y mes, por lo que esa combinación puede considerarse como candidata a clave primaria de una futura tabla final.
+* No se encontraron duplicados de ejercicio y mes; la combinación `(ejercicio, mes_num)` se estableció como clave primaria de la tabla final.
 * Los valores de personas físicas y morales son enteros representados con `.0`; pueden convertirse a enteros sin perder información.
 * El ordenamiento alfabético del nombre del mes no es cronológico. Para análisis posteriores hará falta asociar cada mes con su número.
 * Abril de 2026 presenta un valor elevado en personas físicas. Se identificó para revisión posterior, pero no se ha clasificado como error.
