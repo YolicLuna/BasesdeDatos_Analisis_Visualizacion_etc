@@ -1,26 +1,27 @@
 # DeclaracionesSAT
 
-Proyecto de práctica con SQL Server local. Se prepara la carga y exploración de declaraciones mensuales de personas físicas y morales entre 2010 y 2026. El flujo crea una base de datos, importa el CSV a una tabla de paso, valida los datos y los convierte a una tabla final con tipos y restricciones adecuados.
+Proyecto de práctica con SQL Server para preparar y analizar declaraciones mensuales de personas físicas y morales entre 2010 y 2026. El flujo carga los datos desde un CSV, valida su contenido, crea una tabla final y realiza consultas descriptivas básicas.
 
 ---
 
 ## Objetivo
 
-Practicar tareas de administración y preparación de datos en SQL Server:
+Practicar tareas de preparación y análisis de datos en SQL Server:
 
-* Consultar la configuración de una instancia y de una base de datos.
-* Crear una base de datos y una tabla de staging.
-* Importar un archivo CSV con `BULK INSERT`.
-* Validar la calidad de los datos antes de transformarlos.
-* Crear una tabla final con tipos, clave primaria y una columna numérica para ordenar los meses cronológicamente.
+* Crear una base de datos y tablas de staging y finales.
+* Importar y validar datos desde un archivo CSV.
+* Analizar los totales anuales y el comportamiento mensual de las declaraciones.
+* Comparar la evolución y participación de personas físicas y morales.
 
 ---
 
 ## Fuente de datos
 
-* Archivo CSV `decanuatipcon_oct26.csv`, incluido en la carpeta `Datos`.
+* Datos abiertos de **Declaraciones y pagos**, publicados en el portal de Datos Abiertos de México:
+  [https://www.datos.gob.mx/dataset/declaraciones_y_pagos/resource/fbf4d106-e5b2-4b7e-9524-1fdf3631154e](https://www.datos.gob.mx/dataset/declaraciones_y_pagos/resource/fbf4d106-e5b2-4b7e-9524-1fdf3631154e).
+* Archivo `decanuatipcon_oct26.csv`, incluido en la carpeta `Datos`.
 * Contiene declaraciones mensuales desde 2010 hasta octubre de 2026.
-* Cada registro contiene el ejercicio, el mes y los valores de declaraciones de personas físicas y morales.
+* Cada registro contiene el ejercicio, el mes y las cantidades de declaraciones de personas físicas y morales.
 * El archivo tiene 202 filas de datos, sin contar el encabezado.
 
 ---
@@ -33,17 +34,14 @@ Practicar tareas de administración y preparación de datos en SQL Server:
 
 ---
 
-## Trabajo realizado
+## Análisis realizado
 
-* Revisión de la versión, edición y collation de la instancia.
-* Creación de la base de datos `DeclaracionesSAT` y consulta de su configuración.
-* Creación de `dbo.stg_declaraciones` con las cuatro columnas almacenadas inicialmente como texto.
-* Carga del CSV en la tabla de staging y comprobación del total de filas.
-* Validación de los años, los meses, la unicidad de la combinación ejercicio-mes y los valores numéricos.
-* Creación de `dbo.declaraciones` y conversión de los datos desde staging.
-* Verificación de que coincidan las filas y los totales entre la tabla de staging y la tabla final.
-
-La tabla de staging conserva los datos como texto para detectar problemas de formato antes de convertirlos. La tabla final almacena el ejercicio como `SMALLINT`, el número de mes como `TINYINT` y las cantidades como `INT`; mantiene también el nombre del mes. Su clave primaria es `(ejercicio, mes_num)` y una restricción `CHECK` limita el número de mes al rango de 1 a 12.
+* Revisión de la configuración de la instancia y de la base de datos.
+* Carga inicial del CSV en una tabla de staging, conservando los valores como texto.
+* Validación de meses, cobertura por año, duplicados y valores numéricos.
+* Conversión de los datos a tipos adecuados en `dbo.declaraciones`, con clave primaria y restricción para el número de mes.
+* Comparación de filas y totales entre staging y la tabla final.
+* Cálculo de totales por año, promedios por mes, máximos mensuales y porcentaje anual de personas morales.
 
 ---
 
@@ -57,50 +55,60 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 | `02_importar_csv.sql` | Importa el CSV a staging y revisa el conteo, algunas filas y los años inválidos. |
 | `03_validar_staging.sql` | Revisa la cobertura mensual y anual, duplicados y valores numéricos no enteros o inválidos. |
 | `04_crear_tabla_final.sql` | Crea `dbo.declaraciones`, convierte los datos de staging y compara filas y totales entre ambas tablas. Si la tabla final ya existe, la elimina y la vuelve a crear. |
+| `05_analisis_basico.sql` | Consulta totales por año, promedios por mes, los cinco meses con más declaraciones de personas físicas y el porcentaje anual correspondiente a personas morales. |
 
 ---
 
-## Resultados de la validación
+## Insights
 
-* Se cargaron las 202 filas esperadas y el primer año se leyó correctamente, sin problemas visibles por el BOM del archivo.
-* Los meses aparecen en las doce formas esperadas, sin variantes de escritura.
-* Noviembre y diciembre tienen 16 registros; los demás meses tienen 17. Esto concuerda con que 2026 solo incluye datos hasta octubre.
-* No se encontraron duplicados de ejercicio y mes; la combinación `(ejercicio, mes_num)` se estableció como clave primaria de la tabla final.
-* Los valores de personas físicas y morales son enteros representados con `.0`; pueden convertirse a enteros sin perder información.
-* El ordenamiento alfabético del nombre del mes no es cronológico. Para análisis posteriores hará falta asociar cada mes con su número.
-* Abril de 2026 presenta un valor elevado en personas físicas. Se identificó para revisión posterior, pero no se ha clasificado como error.
-* La tabla final contiene las mismas 202 filas que staging. Los totales coinciden entre ambas: 145,086,135 declaraciones de personas físicas y 18,238,656 de personas morales.
-* `mes_num` permite ordenar los registros cronológicamente; la serie cargada va de enero de 2010 a octubre de 2026.
-
----
-
-## Cómo ejecutar
-
-1. Asegúrate de contar con SQL Server y SSMS. El proyecto se probó en SQL Server 2025 Developer Edition.
-2. Descarga o clona el repositorio y abre los scripts de `sql` en SSMS.
-3. En `02_importar_csv.sql`, cambia la ruta de `BULK INSERT` (`C:\Datos\decanuatipcon_oct26.csv`) por la ubicación del CSV en tu equipo.
-4. Verifica que la cuenta del servicio de SQL Server tenga permiso de lectura sobre el archivo y su carpeta.
-5. Ejecuta los scripts `01`, `02`, `03` y `04` en ese orden.
-
-El script `04_crear_tabla_final.sql` elimina y recrea `dbo.declaraciones` si ya existe. Al ejecutarlo nuevamente se reemplaza el contenido de esa tabla; `dbo.stg_declaraciones` se conserva.
-
-La ruta del `BULK INSERT` se resuelve desde el equipo donde se ejecuta el servicio de SQL Server, que puede ser distinto al equipo donde se abre SSMS.
+* **Cobertura:** se cargaron 202 filas, desde enero de 2010 hasta octubre de 2026. El año 2026 contiene diez meses, mientras que los años anteriores tienen doce.
+* **Integridad:** no se encontraron duplicados de ejercicio y mes. La tabla final usa `(ejercicio, mes_num)` como clave primaria; sus 202 filas y sus totales coinciden con staging.
+* **Totales de la serie:** se registran 145,086,135 declaraciones de personas físicas y 18,238,656 de personas morales.
+* **Evolución anual:** las declaraciones de personas físicas pasaron de aproximadamente 3.1 millones en 2010 a 17.2 millones en 2025. Las de personas morales aumentaron de aproximadamente 0.70 a 1.30 millones.
+* **Comportamiento mensual:** abril destaca para personas físicas, con un promedio aproximado de 5.57 millones; marzo presenta el promedio más alto para personas morales, con aproximadamente 503 mil.
+* **Máximos de personas físicas:** los cinco meses con valores más altos corresponden a abriles de 2022 a 2026; abril de 2025 es el máximo, con alrededor de 12.5 millones. Esto sugiere un patrón recurrente, aunque debe contrastarse con la fuente.
+* **Participación de personas morales:** disminuyó de 18.3% en 2010 a 7.05% en 2025. El 7.68% de 2026 no es directamente comparable porque ese año solo contiene diez meses.
+* La posible relación entre los picos mensuales y los plazos de declaración es una hipótesis; no se confirma únicamente con estos datos.
 
 ---
 
 ## Conceptos aplicados
 
-* Creación y configuración básica de bases de datos.
-* Tablas de staging y carga masiva con `BULK INSERT`.
-* Validación de filas, dominios y duplicados.
-* Conversión segura de tipos con `TRY_CAST`.
-* Conversión de datos de staging y comprobación de filas y totales.
-* Claves primarias, restricciones `CHECK` y orden cronológico por número de mes.
+* Creación de bases de datos y tablas.
+* Carga masiva con `BULK INSERT` y uso de tablas de staging.
+* Validación de dominios, duplicados y conversiones con `TRY_CAST`.
+* Tipos de datos, claves primarias y restricciones `CHECK`.
+* Agregaciones con `GROUP BY`, `SUM` y `AVG`.
+* Ordenamiento cronológico mediante el número de mes y consultas con `TOP`.
 
 ---
 
-## Enfoque y limitaciones
+## Cómo ejecutar
 
-Este proyecto documenta la carga, validación y transformación inicial de los datos para practicar SQL Server y T-SQL. Los scripts crean una tabla final y verifican la carga, pero todavía no incluyen consultas analíticas posteriores.
+1. Contar con SQL Server y SSMS. El proyecto se probó en SQL Server 2025 Developer Edition.
+2. Abrir en SSMS los scripts de la carpeta `sql`.
+3. En `02_importar_csv.sql`, cambiar la ruta de `BULK INSERT` (`C:\Datos\decanuatipcon_oct26.csv`) por la ubicación del CSV en el equipo.
+4. Verificar que la cuenta del servicio de SQL Server tenga permiso de lectura sobre el archivo y su carpeta.
+5. Ejecutar los scripts `01`, `02`, `03`, `04` y `05` en ese orden.
 
-El archivo cubre 2010–2025 con los meses registrados y llega hasta octubre de 2026. El valor elevado de abril de 2026 requiere una revisión adicional antes de sacar conclusiones sobre los datos.
+El script `04_crear_tabla_final.sql` elimina y recrea `dbo.declaraciones` si ya existe; al ejecutarlo nuevamente reemplaza el contenido de esa tabla y conserva `dbo.stg_declaraciones`. La ruta de `BULK INSERT` se resuelve desde el equipo donde se ejecuta el servicio de SQL Server, que puede ser distinto al equipo donde se abre SSMS.
+
+---
+
+## Enfoque del proyecto
+
+Este proyecto se enfoca en practicar el flujo de carga, validación, transformación y análisis descriptivo de datos en SQL Server. Las consultas permiten observar tendencias y patrones mensuales, pero no establecen las causas de esos cambios.
+
+---
+
+## Limitaciones
+
+* Los datos de 2026 llegan solo hasta octubre, por lo que sus totales y porcentajes no deben compararse directamente con años completos.
+* El valor alto de abril se observa también en otros años, pero la interpretación del patrón y su relación con los plazos de declaración requieren verificarse con la fuente.
+* Los resultados dependen de la cobertura y calidad del CSV; este análisis no aporta evidencia causal sobre los cambios observados.
+
+---
+
+## Nota de aprendizaje
+
+Desarrollado como ejercicio de aprendizaje y práctica de SQL Server, T-SQL y análisis descriptivo de datos.
