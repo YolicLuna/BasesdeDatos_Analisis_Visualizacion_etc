@@ -1,6 +1,6 @@
 # DeclaracionesSAT
 
-Proyecto de práctica con SQL Server para preparar y analizar declaraciones mensuales de personas físicas y morales entre 2010 y 2026. El flujo carga los datos desde un CSV, valida su contenido, crea una tabla final y realiza consultas descriptivas básicas.
+Proyecto de práctica con SQL Server para preparar y analizar declaraciones mensuales de personas físicas y morales entre 2010 y 2026. El flujo carga los datos desde un CSV, valida su contenido, crea una tabla final, realiza consultas descriptivas básicas y practica la creación y verificación de respaldos.
 
 ---
 
@@ -12,6 +12,7 @@ Practicar tareas de preparación y análisis de datos en SQL Server:
 * Importar y validar datos desde un archivo CSV.
 * Analizar los totales anuales y el comportamiento mensual de las declaraciones.
 * Comparar la evolución y participación de personas físicas y morales.
+* Crear y verificar un respaldo completo de la base de datos.
 
 ---
 
@@ -44,6 +45,7 @@ Practicar tareas de preparación y análisis de datos en SQL Server:
 * Cálculo de totales por año, promedios por mes, máximos mensuales y porcentaje anual de personas morales.
 * Comparación del crecimiento anual usando periodos equivalentes de enero a octubre.
 * Cálculo de la proporción anual concentrada en abril para personas físicas y en marzo para personas morales.
+* Respaldo completo de `DeclaracionesSAT`, verificación de legibilidad con `RESTORE VERIFYONLY` y consulta del historial registrado en `msdb`.
 
 ---
 
@@ -53,12 +55,13 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 
 | Archivo | Qué hace |
 |---|---|
-| `01_crear_db_y_staging.sql` | Consulta la instancia, crea `DeclaracionesSAT` y define `dbo.stg_declaraciones`. |
-| `02_importar_csv.sql` | Importa el CSV a staging y revisa el conteo, algunas filas y los años inválidos. |
-| `03_validar_staging.sql` | Revisa la cobertura mensual y anual, duplicados y valores numéricos no enteros o inválidos. |
-| `04_crear_tabla_final.sql` | Crea `dbo.declaraciones`, convierte los datos de staging y compara filas y totales entre ambas tablas. Si la tabla final ya existe, la elimina y la vuelve a crear. |
-| `05_analisis_basico.sql` | Consulta totales por año, promedios por mes, los cinco meses con más declaraciones de personas físicas y el porcentaje anual correspondiente a personas morales. |
-| `06_tendencias.sql` | Compara los cambios porcentuales entre años usando enero-octubre y calcula qué porcentaje del total anual corresponde a abril (personas físicas) y marzo (personas morales). |
+| `sql/01_crear_db_y_staging.sql` | Consulta la instancia, crea `DeclaracionesSAT` y define `dbo.stg_declaraciones`. |
+| `sql/02_importar_csv.sql` | Importa el CSV a staging y revisa el conteo, algunas filas y los años inválidos. |
+| `sql/03_validar_staging.sql` | Revisa la cobertura mensual y anual, duplicados y valores numéricos no enteros o inválidos. |
+| `sql/04_crear_tabla_final.sql` | Crea `dbo.declaraciones`, convierte los datos de staging y compara filas y totales entre ambas tablas. Si la tabla final ya existe, la elimina y la vuelve a crear. |
+| `sql/05_analisis_basico.sql` | Consulta totales por año, promedios por mes, los cinco meses con más declaraciones de personas físicas y el porcentaje anual correspondiente a personas morales. |
+| `sql/06_tendencias.sql` | Compara los cambios porcentuales entre años usando enero-octubre y calcula qué porcentaje del total anual corresponde a abril (personas físicas) y marzo (personas morales). |
+| `admin/07_respaldo_completo.sql` | Crea un respaldo completo en la carpeta predeterminada de respaldos de la instancia, lo verifica con `RESTORE VERIFYONLY` y consulta el historial en `msdb`. `INIT` sobrescribe el archivo de respaldo existente con el mismo nombre. |
 
 ---
 
@@ -77,6 +80,7 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 * **Personas morales:** el crecimiento enero-octubre es irregular; se observan caídas de 8.97% en 2020, 5.69% en 2023 y 1.34% en 2026. Estos datos no permiten determinar las causas.
 * **Concentración mensual:** la proporción anual de declaraciones de personas físicas registrada en abril pasó de aproximadamente 45–55% entre 2010 y 2018 a 63–76% entre 2019 y 2025. El cambio entre 2018 (43.8%) y 2019 (67%) es marcado y podría reflejar cambios en el proceso o registro, pero los datos no lo confirman.
 * Para personas morales, marzo representa generalmente entre 38% y 56% del total anual; en 2026 concentra 60.69% del total de los diez meses disponibles.
+* **Respaldo:** el script de administración genera el archivo `.bak` con checksum y `RESTORE VERIFYONLY` confirma que SQL Server puede leer el conjunto de respaldo. Esta verificación no sustituye una prueba de restauración.
 
 ---
 
@@ -89,6 +93,7 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 * Agregaciones con `GROUP BY`, `SUM` y `AVG`.
 * Ordenamiento cronológico mediante el número de mes y consultas con `TOP`.
 * Expresiones de tabla comunes (CTE), funciones de ventana `LAG` y cálculo de variaciones porcentuales entre periodos equivalentes.
+* Respaldos completos, checksums, validación con `RESTORE VERIFYONLY` e historial de respaldos en `msdb`.
 
 ---
 
@@ -98,7 +103,10 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 2. Abrir en SSMS los scripts de la carpeta `sql`.
 3. En `02_importar_csv.sql`, cambiar la ruta de `BULK INSERT` (`C:\Datos\decanuatipcon_oct26.csv`) por la ubicación del CSV en el equipo.
 4. Verificar que la cuenta del servicio de SQL Server tenga permiso de lectura sobre el archivo y su carpeta.
-5. Ejecutar los scripts `01`, `02`, `03`, `04`, `05` y `06` en ese orden.
+5. Ejecutar los scripts `01` a `06` de `sql` en ese orden.
+6. Cuando la base esté creada y cargada, ejecutar `admin/07_respaldo_completo.sql` para generar y verificar el respaldo.
+
+En `07_respaldo_completo.sql`, la variable `@ruta` se declara y se utiliza dentro del mismo lote. Ejecuta el script completo o, si ejecutas una selección, incluye desde el `DECLARE` hasta el `RESTORE VERIFYONLY` sin un `GO` intermedio. Si ejecutas solo el bloque de respaldo o restauración, o separas la declaración de la variable con `GO`, SQL Server devuelve el error 137 porque `@ruta` ya no existe en ese lote.
 
 El script `04_crear_tabla_final.sql` elimina y recrea `dbo.declaraciones` si ya existe; al ejecutarlo nuevamente reemplaza el contenido de esa tabla y conserva `dbo.stg_declaraciones`. La ruta de `BULK INSERT` se resuelve desde el equipo donde se ejecuta el servicio de SQL Server, que puede ser distinto al equipo donde se abre SSMS.
 
@@ -106,7 +114,7 @@ El script `04_crear_tabla_final.sql` elimina y recrea `dbo.declaraciones` si ya 
 
 ## Enfoque del proyecto
 
-Este proyecto se enfoca en practicar el flujo de carga, validación, transformación y análisis descriptivo de datos en SQL Server. Las consultas permiten observar tendencias y patrones mensuales, pero no establecen las causas de esos cambios.
+Este proyecto se enfoca en practicar el flujo de carga, validación, transformación y análisis descriptivo de datos en SQL Server, además de tareas iniciales de administración como crear y verificar un respaldo. Las consultas permiten observar tendencias y patrones mensuales, pero no establecen las causas de esos cambios.
 
 ---
 
@@ -116,6 +124,8 @@ Este proyecto se enfoca en practicar el flujo de carga, validación, transformac
 * El valor alto de abril se observa también en otros años, pero la interpretación del patrón y su relación con los plazos de declaración requieren verificarse con la fuente.
 * El cambio en la proporción de abril entre 2018 y 2019 amerita investigar posibles cambios en el proceso o en el registro; el conjunto de datos por sí solo no permite confirmarlos.
 * Los resultados dependen de la cobertura y calidad del CSV; este análisis no aporta evidencia causal sobre los cambios observados.
+* `RESTORE VERIFYONLY` comprueba que el respaldo se pueda leer, pero no confirma que la base pueda restaurarse correctamente; queda pendiente probar una restauración.
+* La base usa el modelo de recuperación `FULL`; para administrar el crecimiento del log y permitir recuperación a un punto en el tiempo, también se deben planificar respaldos del log y probar el proceso de restauración.
 
 ---
 
