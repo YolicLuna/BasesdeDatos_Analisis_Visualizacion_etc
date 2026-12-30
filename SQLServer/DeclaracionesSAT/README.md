@@ -42,6 +42,8 @@ Practicar tareas de preparación y análisis de datos en SQL Server:
 * Conversión de los datos a tipos adecuados en `dbo.declaraciones`, con clave primaria y restricción para el número de mes.
 * Comparación de filas y totales entre staging y la tabla final.
 * Cálculo de totales por año, promedios por mes, máximos mensuales y porcentaje anual de personas morales.
+* Comparación del crecimiento anual usando periodos equivalentes de enero a octubre.
+* Cálculo de la proporción anual concentrada en abril para personas físicas y en marzo para personas morales.
 
 ---
 
@@ -56,6 +58,7 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 | `03_validar_staging.sql` | Revisa la cobertura mensual y anual, duplicados y valores numéricos no enteros o inválidos. |
 | `04_crear_tabla_final.sql` | Crea `dbo.declaraciones`, convierte los datos de staging y compara filas y totales entre ambas tablas. Si la tabla final ya existe, la elimina y la vuelve a crear. |
 | `05_analisis_basico.sql` | Consulta totales por año, promedios por mes, los cinco meses con más declaraciones de personas físicas y el porcentaje anual correspondiente a personas morales. |
+| `06_tendencias.sql` | Compara los cambios porcentuales entre años usando enero-octubre y calcula qué porcentaje del total anual corresponde a abril (personas físicas) y marzo (personas morales). |
 
 ---
 
@@ -69,6 +72,11 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 * **Máximos de personas físicas:** los cinco meses con valores más altos corresponden a abriles de 2022 a 2026; abril de 2025 es el máximo, con alrededor de 12.5 millones. Esto sugiere un patrón recurrente, aunque debe contrastarse con la fuente.
 * **Participación de personas morales:** disminuyó de 18.3% en 2010 a 7.05% en 2025. El 7.68% de 2026 no es directamente comparable porque ese año solo contiene diez meses.
 * La posible relación entre los picos mensuales y los plazos de declaración es una hipótesis; no se confirma únicamente con estos datos.
+* **Crecimiento comparable:** al comparar enero-octubre de cada año, las declaraciones de personas físicas crecieron casi todos los años; los aumentos superaron el 20% en 2017, 2021, 2023 y 2024. En 2026 disminuyeron 11.25% respecto al mismo periodo de 2025.
+* La caída de personas físicas en enero-octubre de 2026 no se explica principalmente por abril: ese mes bajó cerca de 3% frente a abril de 2025 (12.08 frente a 12.49 millones), mientras que el total del periodo disminuyó alrededor de 1.9 millones.
+* **Personas morales:** el crecimiento enero-octubre es irregular; se observan caídas de 8.97% en 2020, 5.69% en 2023 y 1.34% en 2026. Estos datos no permiten determinar las causas.
+* **Concentración mensual:** la proporción anual de declaraciones de personas físicas registrada en abril pasó de aproximadamente 45–55% entre 2010 y 2018 a 63–76% entre 2019 y 2025. El cambio entre 2018 (43.8%) y 2019 (67%) es marcado y podría reflejar cambios en el proceso o registro, pero los datos no lo confirman.
+* Para personas morales, marzo representa generalmente entre 38% y 56% del total anual; en 2026 concentra 60.69% del total de los diez meses disponibles.
 
 ---
 
@@ -80,6 +88,7 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 * Tipos de datos, claves primarias y restricciones `CHECK`.
 * Agregaciones con `GROUP BY`, `SUM` y `AVG`.
 * Ordenamiento cronológico mediante el número de mes y consultas con `TOP`.
+* Expresiones de tabla comunes (CTE), funciones de ventana `LAG` y cálculo de variaciones porcentuales entre periodos equivalentes.
 
 ---
 
@@ -89,7 +98,7 @@ Ejecutar los scripts de la carpeta `sql` en orden numérico:
 2. Abrir en SSMS los scripts de la carpeta `sql`.
 3. En `02_importar_csv.sql`, cambiar la ruta de `BULK INSERT` (`C:\Datos\decanuatipcon_oct26.csv`) por la ubicación del CSV en el equipo.
 4. Verificar que la cuenta del servicio de SQL Server tenga permiso de lectura sobre el archivo y su carpeta.
-5. Ejecutar los scripts `01`, `02`, `03`, `04` y `05` en ese orden.
+5. Ejecutar los scripts `01`, `02`, `03`, `04`, `05` y `06` en ese orden.
 
 El script `04_crear_tabla_final.sql` elimina y recrea `dbo.declaraciones` si ya existe; al ejecutarlo nuevamente reemplaza el contenido de esa tabla y conserva `dbo.stg_declaraciones`. La ruta de `BULK INSERT` se resuelve desde el equipo donde se ejecuta el servicio de SQL Server, que puede ser distinto al equipo donde se abre SSMS.
 
@@ -103,8 +112,9 @@ Este proyecto se enfoca en practicar el flujo de carga, validación, transformac
 
 ## Limitaciones
 
-* Los datos de 2026 llegan solo hasta octubre, por lo que sus totales y porcentajes no deben compararse directamente con años completos.
+* Los datos de 2026 llegan solo hasta octubre. Sus totales no deben compararse directamente con años completos; el script de tendencias usa enero-octubre para comparar el crecimiento con periodos equivalentes. La proporción de abril de 2026 (80.56%) se calcula sobre los diez meses disponibles, no sobre el año completo.
 * El valor alto de abril se observa también en otros años, pero la interpretación del patrón y su relación con los plazos de declaración requieren verificarse con la fuente.
+* El cambio en la proporción de abril entre 2018 y 2019 amerita investigar posibles cambios en el proceso o en el registro; el conjunto de datos por sí solo no permite confirmarlos.
 * Los resultados dependen de la cobertura y calidad del CSV; este análisis no aporta evidencia causal sobre los cambios observados.
 
 ---
